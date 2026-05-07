@@ -1,0 +1,54 @@
+name: TikTok Ads Report
+
+on:
+  schedule:
+    - cron: '0 1 * * *'
+    - cron: '0 14 * * *'
+  workflow_dispatch:
+    inputs:
+      session:
+        description: 'Buổi báo cáo'
+        required: true
+        default: 'sáng'
+        type: choice
+        options:
+          - sáng
+          - tối
+
+env:
+  TIKTOK_APP_ID: ${{ secrets.TIKTOK_APP_ID }}
+  TIKTOK_APP_SECRET: ${{ secrets.TIKTOK_APP_SECRET }}
+  TIKTOK_ACCESS_TOKEN: ${{ secrets.TIKTOK_ACCESS_TOKEN }}
+  TIKTOK_ADVERTISER_IDS: ${{ secrets.TIKTOK_ADVERTISER_IDS }}
+  TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+  TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+  LARK_WEBHOOK_URL: ${{ secrets.LARK_WEBHOOK_URL }}
+  ACCOUNT_CURRENCIES: ${{ secrets.ACCOUNT_CURRENCIES }}
+  USD_TO_VND_RATE: ${{ secrets.USD_TO_VND_RATE }}
+  RULE_CPC_THRESHOLD: ${{ secrets.RULE_CPC_THRESHOLD }}
+  RULE_CPA_THRESHOLD: ${{ secrets.RULE_CPA_THRESHOLD }}
+  RULE_SPEND_NO_CONV: ${{ secrets.RULE_SPEND_NO_CONV }}
+  RULE_CHECK_INTERVAL: "60"
+  REPORT_MORNING_HOUR: "8"
+  REPORT_EVENING_HOUR: "21"
+  TIMEZONE: Asia/Ho_Chi_Minh
+
+jobs:
+  send-report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install requests==2.31.0 python-dotenv==1.0.0
+      - name: Send report
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python run_report.py "${{ github.event.inputs.session }}"
+          else
+            python run_report.py auto
+          fi
